@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RangeLens · ดูชาร์ต Preflop</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23b39aff'/%3E%3Cpath fill='%23141120' d='M24 5C17 15 5 18 8 28Q11 36 21 31L18 41H30L27 31Q37 36 40 28C43 18 31 15 24 5'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--page:#0d1016;--box:#161b25;--edge:#2b3240;--type:#f2f4fc;--muted:#a2aec2;--iris:#b7a2ff;--j:#f8f9ff;--r:#f15c67;--c:#3acc94;--f:#303949;--scale:clamp(11px,1.1vw,17px)}
+*{box-sizing:border-box}body{margin:0;background:var(--page);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans Thai",Tahoma,sans-serif;color:var(--type);font-variant-numeric:tabular-nums}
+button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:none;border:0;padding:0}button:disabled{cursor:default;opacity:.36}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--iris);outline-offset:2px}
+button:not(:disabled):hover{filter:brightness(1.14)}[hidden]{display:none!important}
+h1,h2,p{margin:0}h2{font-size:15px}svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.max{width:min(1160px,95%);margin:auto}.row,header,.brand,.btn,.ico,.tag,.small,.head,.meta,.hint,.tools{display:flex;align-items:center;gap:10px}.between,.head,header{justify-content:space-between}.bar{background:#121620;border-bottom:1px solid #252b37}header{min-height:74px}
+.brand{font-weight:750;letter-spacing:-1px;font-size:23px;gap:10px}.brand b{color:var(--iris)}.brand svg{width:35px;height:35px}.tag{font-size:11px;color:var(--muted);letter-spacing:1.4px;padding-left:16px;margin-left:6px;border-left:1px solid #374051;font-weight:600}
+.btn,.ico,.field{background:#202633;border:1px solid #343c4c;border-radius:10px;height:40px;padding:0 15px;justify-content:center;gap:8px;white-space:nowrap;font-weight:600}
+.btn.main{background:var(--iris);color:#1a112e;border-color:transparent}.ico{width:38px;height:38px;padding:0;flex:none}.bare{background:none;border-color:transparent;color:var(--muted)}.bare:hover{background:#242b39;color:white}
+.small,.hint,.meta{font-size:12px;color:var(--muted);gap:6px}.small svg,.hint svg,.meta svg{width:15px;height:15px}.private{margin-right:12px}
+main.max{padding:21px 0 25px}.file{margin:0 0 16px;min-width:0}.file strong{font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file .ico{width:26px;height:26px}.file svg{color:var(--iris)}
+.demo,.pill{border-radius:6px;font-size:12px;padding:3px 9px;color:#cabaff;background:#302849;font-weight:600;white-space:nowrap}
+.mainGrid{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:20px;align-items:start}
+.panel{border:1px solid var(--edge);background:var(--box);border-radius:17px;padding:19px;min-width:0}
+.head{margin-bottom:17px}.head .row{gap:7px}.picker{position:relative;min-width:0;max-width:100%;display:flex;align-items:center;gap:10px}.picker button{display:flex;gap:9px;align-items:center;font-size:clamp(17px,1.8vw,24px);font-weight:700;text-align:left;letter-spacing:-.45px;min-width:0}.picker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.picker svg{color:var(--iris);width:20px}.count{font-size:13px;color:var(--muted);white-space:nowrap;margin-right:6px}
+.tools{margin-bottom:15px;justify-content:space-between}.seg{display:flex;background:#10141c;padding:4px;border-radius:9px;gap:2px;overflow:auto;scrollbar-width:none}.seg button{font-weight:600;font-size:13px;min-width:45px;height:30px;color:var(--muted);border-radius:6px;padding:0 12px;white-space:nowrap}.seg button.on{color:#eeeaff;background:#383254;box-shadow:0 1px 4px #0002}.seg button:hover{color:white}
+.check{display:flex;align-items:center;gap:7px;font-size:12px;color:#bfccdf;cursor:pointer;white-space:nowrap}.check input{appearance:none;background:#3b4659;width:30px;height:17px;border-radius:20px;margin:0;cursor:pointer;padding:3px}.check input:checked{background:#9476e4}.check input:before{display:block;content:"";width:11px;height:11px;background:white;border-radius:50%;transition:transform .15s}.check input:checked:before{transform:translateX(13px)}
+#grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;position:relative;isolation:isolate;container-type:inline-size}
+.cell{min-width:0;position:relative;border-radius:5px;display:grid;align-content:center;place-items:center;aspect-ratio:1.39;line-height:1.08;background:var(--f);font-family:Arial,sans-serif;font-weight:700;font-size:clamp(10px,1.96cqw,17px);color:#1a1621;letter-spacing:-.02em;isolation:isolate}
+.cell>span{position:relative}.cell .shade{color:#eff4ff;text-shadow:0 1px 2px #0009}.cell .light{color:#fff;text-shadow:0 1px 2px #1b1425aa}.cell small{font-size:clamp(8px,1.52cqw,12px);margin-top:2px;font-weight:600}
+.cell.dead{color:#94a3b9;font-weight:500}.cell.dead.pair{background:#414c61;color:#ced7eb}.cell.active,.cell:focus-visible{outline:2px solid #ccbdff;outline-offset:1px;z-index:2;box-shadow:inset 0 0 0 2px #170f2d,0 0 0 3px #171329}.cell:hover{z-index:3;box-shadow:inset 0 0 0 2px #eeeaff}.cell.flag:after{position:absolute;content:"";right:2px;top:2px;height:7px;width:7px;border-radius:50%;background:#ffd574;box-shadow:0 0 0 1px #4b3426}
+#grid.dim .cell:not(.flag){opacity:.32}#grid.dim .cell.active{opacity:1}
+.legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap;color:var(--muted);margin-top:16px;font-size:12px}.dot{display:inline-block;width:10px;height:10px;background:var(--color);border-radius:3px;flex:none}.legend span,.label{display:flex;align-items:center;gap:7px}.legend .end{margin-left:auto}.fold{--color:#76849c}
+aside{display:grid;gap:16px}.panel h2{font-weight:650}.label{color:#d2d9e8;font-weight:500;font-size:13px}.hand{font-family:Arial;font-size:34px;font-weight:750;letter-spacing:-1px}.kind{font-size:13px;color:var(--muted);line-height:1.5}.handRow{margin:12px 0;display:flex;align-items:center;gap:14px}
+#mixbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--f);margin:12px 0 18px}.track{background:#2b3240;height:6px;border-radius:5px;overflow:hidden}.track div{background:var(--color);height:100%;border-radius:inherit}
+.detail,.totals{display:grid;align-items:center;gap:10px;grid-template-columns:68px 1fr auto;margin-top:13px}.detail b,.totals b{text-align:right;font-size:14px;min-width:65px}.totals span:nth-child(2){font-size:12px;text-align:right;color:var(--muted)}.detail.zero b{color:#8793a9;font-weight:500}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#d0c5ff;font:12px/1.6 ui-monospace,Consolas,monospace}.raw{padding:10px 12px;border-radius:9px;background:#0f131d;margin-top:18px}.raw .meta{margin-bottom:4px;font-size:11px}.raw button{color:var(--iris);font-size:12px}
+.divider{border-top:1px solid #303848;margin:15px 0 12px}.foot{margin-top:16px;line-height:1.7}.warning{color:#ffd39a;background:#3a2f26;border:1px solid #61432d;padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:12px;word-break:break-word}
+button.warning{width:100%;text-align:left}.compare{border-radius:9px;margin-top:12px;padding:10px;background:#30294a;color:#d7caff;display:flex;gap:8px;align-items:center;justify-content:space-between}.compare button{font-size:13px;font-weight:bold}.compare button.on{color:#ffdb8f}.compare small{color:#b8accf}
+dialog{max-width:min(94vw,610px);width:100%;max-height:90dvh;border:1px solid #3a4354;border-radius:18px;padding:20px;background:#171c26;color:var(--type);box-shadow:0 25px 100px #0008}dialog::backdrop{background:#05080ecf;backdrop-filter:blur(5px)}dialog h2{font-size:19px}
+textarea,input[type=search]{width:100%;border:1px solid #3a4557;color:var(--type);background:#0e121b;border-radius:9px;margin:13px 0;padding:12px}textarea{height:min(40dvh,380px);resize:vertical;font:13px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+#spotList{max-height:50dvh;overflow:auto;display:grid;gap:4px}#spotList button{padding:11px;border-radius:8px;text-align:left;color:#dae1ef;overflow-wrap:anywhere}#spotList button.on,#spotList button:hover{background:#352f4e;color:#deceff}#spotList button span{display:inline-block;min-width:38px;color:#a296c9}#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;background:#ece5ff;color:#221541;padding:12px 18px;border-radius:10px;box-shadow:0 6px 24px #0007;z-index:10}body.drop:before{content:'วางไฟล์ JSON ที่นี่';position:fixed;inset:12px;border:3px dashed var(--iris);border-radius:20px;color:white;display:grid;place-items:center;background:#141420ee;z-index:99;font-size:24px;pointer-events:none}
+@media(min-width:960px) and (max-height:840px){header{min-height:60px}main.max{padding:12px 0}.file{margin-bottom:10px}.panel{padding:15px}.head{margin-bottom:10px}.tools{margin-bottom:10px}.cell{aspect-ratio:1.62}.legend{margin-top:11px}aside{gap:12px}.detail,.totals{margin-top:10px}.handRow{margin:6px 0}}
+@media(max-width:1050px){.mainGrid{grid-template-columns:minmax(0,1fr) 290px;gap:12px}.panel{padding:13px}.cell{aspect-ratio:1.25}.tag{display:none}.seg button{padding:0 8px;min-width:39px}}
+@media(max-width:900px){.mainGrid{grid-template-columns:100%}.max{width:min(740px,96%)}aside{grid-template-columns:1fr 1fr;gap:10px}.private{display:none}.cell{aspect-ratio:1.35}}
+@media(max-width:640px){header{min-height:62px}.brand{font-size:19px;gap:6px}.brand svg{width:27px;height:27px}header .row{gap:6px}.btn{font-size:13px;padding:0 10px;height:37px;gap:6px}.btn svg{width:16px}main.max{padding:12px 0 22px}.max{width:100%;padding:0 10px}.file{padding:0 10px;gap:6px;margin-bottom:10px}.file .small{font-size:11px}.file strong{font-size:12px}.panel{padding:10px;border-radius:13px}.mainGrid{gap:10px}.chart{padding:11px 6px;border-left:0;border-right:0}.head,.tools{padding:0 3px;margin-bottom:10px;gap:6px}.head .row{gap:4px}.ico{width:30px;height:31px;border-radius:8px}.count{font-size:11px;margin-right:2px}.seg{padding:3px;gap:0}.seg button{height:27px;padding:0 7px;min-width:0;font-size:12px}.check{font-size:11px;gap:4px}.legend{gap:11px;margin:10px 4px 0;font-size:11px}.legend .end{display:none}#grid{gap:2px}.cell{border-radius:3px;aspect-ratio:.87;font-size:clamp(9px,2.85cqw,14px);letter-spacing:-.055em}.cell small{font-size:clamp(7px,2.35cqw,10px)}.cell.active{outline-width:1.5px}.cell.flag:after{width:5px;height:5px}.hand{font-size:26px}.handRow{margin:0}.detail,.totals{margin-top:8px}.detail b,.totals b{font-size:13px}aside{grid-template-columns:100%;padding:0 9px}.panel h2{font-size:14px}.insTop{display:flex;align-items:center;justify-content:space-between}.insTop h2{display:none}#mixbar{margin:5px 0 8px;height:7px}.raw{margin-top:10px}.foot{padding:0 10px}.file .ico{width:21px}.file .hint{display:none}dialog{padding:14px}#editBtn{font-size:12px}#rawTop{margin-bottom:0}}
+@media(max-width:380px){.brand{font-size:17px}.btn{font-size:12px;padding:0 8px}.btn svg{display:none}.tools .check span{font-size:0}.tools .check span:after{content:'%';font-size:13px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></symbol>
+<symbol id="fileIcon" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H5V2zM14 2v6h5M8 13h8M8 17h5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V5a2 2 0 012-2h5l3 3h8a2 2 0 012 2v3M2 19l3-9h18l-3 10H3z"/></symbol>
+<symbol id="pasteIcon" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 4H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-3M8 12h8M8 16h6"/></symbol></svg>
+<div class="bar"><header class="max">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true" style="stroke:none"><rect width="40" height="40" rx="11" fill="#b7a2ff"/><path d="M20 5C15 12 4 16 7 24Q10 31 18 26L15 34H25L22 26Q30 31 33 24C36 16 25 12 20 5" fill="#19142d"/><circle cx="20" cy="20" r="5" fill="#b7a2ff"/><circle cx="20" cy="20" r="2.6" fill="#2a1c48"/></svg><span>Range<b>Lens</b></span><span class="tag">PREFLOP VIEWER</span></div>
+<div class="row"><span class="small private"><svg><use href="#lock"/></svg>ประมวลผลในเครื่อง</span>
+<button class="btn" id="open"><svg><use href="#folder"/></svg>เปิดไฟล์</button><input type="file" id="file" accept=".json,.txt,application/json" hidden>
+<button class="btn main" id="paste"><svg><use href="#pasteIcon"/></svg>วาง JSON</button></div>
+</header></div>
+<main class="max">
+<div class="row file"><svg><use href="#fileIcon"/></svg><strong id="source"></strong><span class="demo" id="demo">ข้อมูลสมมติ</span><span class="small" id="total"></span><button id="editBtn" style="color:var(--iris);white-space:nowrap;margin-left:auto">ดู / แก้ JSON</button><button class="ico bare" id="reset" title="ล้างข้อมูล" aria-label="ล้างข้อมูล"><svg><use href="#x"/></svg></button></div>
+<p id="error" role="alert" class="warning" hidden></p>
+<div class="mainGrid">
+<section class="panel chart">
+<div class="head"><h1 class="picker"><button id="pick"><span id="spot"></span><svg><use href="#down"/></svg></button></h1>
+<div class="row"><span id="count" class="count"></span><button class="ico" id="prev" aria-label="สปอตก่อนหน้า"><svg><use href="#left"/></svg></button><button class="ico" id="next" aria-label="สปอตถัดไป"><svg><use href="#right"/></svg></button></div></div>
+<div class="tools"><div class="seg" id="positions"></div><label class="check"><input type="checkbox" id="numbers" checked><span>แสดง %</span></label></div>
+<div id="grid" aria-label="ชาร์ตไพ่ 13 คูณ 13"></div>
+<div class="legend"><span><i class="dot" style="--color:var(--j)"></i>Jam</span><span><i class="dot" style="--color:var(--r)"></i>Raise</span><span><i class="dot" style="--color:var(--c)"></i>Call</span><span class="fold"><i class="dot"></i>Fold</span><span class="end">ตัวเลขในช่อง = % สูงสุดของ Jam / Raise / Call</span></div>
+<div class="compare" id="compare" hidden><button id="toggleDiff"></button><button id="jumpDiff">ไปมือที่เปลี่ยน →</button></div>
+</section>
+<aside>
+<section class="panel">
+<div class="insTop"><div class="row between"><h2>รายละเอียดไพ่</h2><span id="status" class="pill"></span></div>
+<div class="handRow"><b id="hand" class="hand"></b><span class="kind" id="kind"></span></div></div>
+<div id="mixbar"></div><div id="details"></div>
+<div class="raw"><div class="row between meta" id="rawTop"><span>JSON รายมือ</span><button id="copy">คัดลอก</button></div><pre id="one"></pre><pre id="old"></pre></div>
+</section>
+<section class="panel"><div class="row between"><h2>ภาพรวมสปอต</h2><span class="small">1,326 combos</span></div><div id="totals"></div>
+<div class="divider"></div><div class="row between"><span class="small">มีข้อมูลใน JSON</span><b id="listed"></b></div>
+<p class="small" style="margin-top:8px">ถ่วงตามจำนวนคอมโบไพ่เริ่มต้นทุกมือ</p>
+</section>
+</aside>
+</div>
+<p class="hint foot"><svg><use href="#lock"/></svg>JSON อยู่เฉพาะในแท็บนี้ · ลากไฟล์มาวาง หรือกด Ctrl / ⌘ + V เพื่อเปลี่ยนชาร์ต · แตะไพ่เพื่อดูค่าจริง</p>
+</main>
+<dialog id="editor"><div class="row between"><h2 id="editorTitle">วาง JSON</h2><button class="ico bare close" aria-label="ปิด"><svg><use href="#x"/></svg></button></div>
+<p class="small">รองรับ spots, entries ของไฟล์สำรอง และ JSON ของสปอตเดียว</p>
+<textarea id="input" spellcheck="false" autocorrect="off" autocomplete="off" placeholder='{"AA":{"j":100,"f":0},"AKs":{"r":60,"c":40,"f":0}}' aria-label="JSON"></textarea>
+<p id="problem" class="warning" role="alert" hidden></p>
+<div class="row between"><button class="btn" id="clear">ล้างช่อง</button><button class="btn main" id="apply">แสดงชาร์ต</button></div>
+</dialog>
+<dialog id="list"><div class="row between"><h2>เลือกสปอต</h2><button class="ico bare close" aria-label="ปิด"><svg><use href="#x"/></svg></button></div>
+<input type="search" id="search" placeholder="ค้นหาชื่อสปอต หรือลำดับในไฟล์" aria-label="ค้นหาสปอต"><div id="spotList"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), acts=['j','r','c','f'], labels=['Jam','Raise','Call','Fold'];
+const positions=['UTG','HJ','CO','BTN','SB','BB'], ranks='AKQJT98765432';
+const cards=Array.from({length:169},(_,n)=>{
+ const a=Math.floor(n/13),b=n%13;
+ return {h:ranks[Math.min(a,b)]+ranks[Math.max(a,b)]+(a===b?'':a<b?'s':'o'),n:a===b?6:a<b?4:12};
+});
+const valid=new Set(cards.map(c=>c.h));
+const own=(o,k)=>Object.hasOwn(o,k);
+const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const show=(n,d=8)=>String(+n.toFixed(d));
+const defaultFold=[0,0,0,100];
+const make=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
+const fail=m=>{throw new Error(m)};
+function uniqueKeys(text){
+ const stack=[],offsets=new Map();
+ let current='';
+
+ for(const match of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]/g)){
+  const token=match[0];
+  if(token==='{')stack.push({keys:new Set(),key:current});
+  else if(token==='}')stack.pop();
+  else if(token.endsWith(':')){
+   const k=JSON.parse(token.slice(0,-1)), set=stack.at(-1).keys;
+   if(set.has(k))fail('พบชื่อซ้ำใน JSON — '+k.slice(0,90));
+   set.add(k);current=k;
+   if(valid.has(k)){
+    const path=stack.map(x=>x.key).slice(1);
+    offsets.set(JSON.stringify([...path,k]),[match.index,match.index+token.trimEnd().replace(/\s*:$/,'').length]);
+   }
+  }
+ }
+ return offsets;
+}
+function parseRange(text){
+ if(!text.trim())fail('กรุณาวางข้อมูล JSON ก่อน');
+ if(text.length>10000000)fail('รองรับข้อความไม่เกิน 10 ล้านตัวอักษร');
+ let file;
+ try{file=JSON.parse(text)}catch(e){fail('อ่าน JSON ไม่สำเร็จ — '+e.message.slice(0,160))}
+ text=text.replace(/\r\n?/g,'\n');
+ const offsets=uniqueKeys(text);
+ if(!obj(file))fail('ข้อมูลหลักต้องเป็น JSON object ที่ครอบด้วย { }');
+ let content=file,backup=false;
+ if(own(file,'spots'))content=file.spots;
+ else if(own(file,'entries')){content=file.entries;backup=true}
+ else if(own(file,'chart'))content={'Single spot':file.chart};
+ else if(Object.keys(file).some(k=>valid.has(k)))content={'Single spot':file};
+ if(!obj(content)||!Object.keys(content).length)fail('ไม่พบข้อมูลสปอต');
+ const result=new Map();
+ let skipped=0;
+ for(const [title,item] of Object.entries(content)){
+  if(backup && obj(item)&&own(item,'status')&&item.status!=='saved'){skipped++;continue}
+  const hands=backup?item?.chart:item;
+  if(!title.trim()||!obj(hands))fail('รูปแบบสปอตไม่ถูกต้อง — '+title.slice(0,90));
+  const data=new Map();
+  const prefix=backup?['entries',title,'chart']:own(file,'spots')?['spots',title]:own(file,'chart')?['chart']:content===file?[title]:[];
+  for(const [h,action] of Object.entries(hands)){
+   const ref=title.slice(0,90)+' / '+h.slice(0,25)+' — ';
+   if(!valid.has(h))fail(ref+'ชื่อไพ่ไม่ถูกต้อง เช่น AA, AKs, AKo');
+   if(!obj(action)||Object.keys(action).length===0)fail(ref+'ไม่พบสัดส่วนแอ็กชัน');
+   for(const [k,p] of Object.entries(action)){
+    if(!acts.includes(k))fail(ref+'รองรับ j, r, c, f เท่านั้น');
+    if(!Number.isFinite(p)||p<0||p>100)fail(ref+k+' ต้องเป็นตัวเลข 0 ถึง 100');
+   }
+   const a=acts.map(k=>action[k]??0);
+   const total=a.reduce((n,p)=>n+p,0);
+   if(own(action,'f')?Math.abs(total-100)>1e-7:total>100+1e-7)
+    fail(ref+'รวมได้ '+show(total)+'% กรุณาตรวจตัวเลขให้รวมเป็น 100%');
+   if(!own(action,'f'))a[3]=Math.max(0,100-total);
+   data.set(h,{a,action,range:offsets.get(JSON.stringify([...prefix,h]))});
+  }
+  const first=title.trim().split(/\s+/)[0].toUpperCase();
+  result.set(title,{data,pos:positions.includes(first)?first:'อื่น ๆ'});
+ }
+ if(!result.size)fail('ไม่พบสปอตที่บันทึกไว้');
+ return {result,skipped};
+}
+// Artificial color swatches only. No solver data is bundled.
+function demoData(){
+ const spots={};
+ for(const [offset,title] of ['CO vs BTN 3-bet','BTN vs SB 3-bet','BB vs CO open'].entries()){
+  const set=spots[title]={};
+  cards.forEach(({h},idx)=>{
+   const i=Math.floor(idx/13),k=idx%13,lo=Math.min(i,k),hi=Math.max(i,k);
+   const level=lo+hi*.48+Math.abs(hi-lo)*.13+(i>k?2.7:0)-(i===k?3:0)-offset*.7;
+   const sample=level<.4?[70,30,0]:level<2?[0,100,0]:level<3.4?[0,65,35]:level<5?[0,20,80]:level<7?[0,0,100]:level<8?[0,0,60]:level<9?[0,0,25]:[0,0,0];
+   const [j,r,c]=h==='AKs'?[15,55,30]:sample;
+   if(j+r+c)set[h]={...(j?{j}:{}),...(r?{r}:{}),...(c?{c}:{}),f:100-j-r-c};
+  });
+ }
+ return JSON.stringify({spots});
+}
+let doc,source='',sample=true,last=null,selected='',hand='AKs',pos='',names=[],changed=[],dim=false,timer,readId=0;
+function notify(txt){
+ clearTimeout(timer);$('toast').textContent=txt;$('toast').hidden=false;
+ timer=setTimeout(()=>$('toast').hidden=true,2600);
+}
+function load(text,name,demo=false){
+ const {result,skipped}=parseRange(text);
+ last=demo||sample?null:doc;
+ source=text;doc=result;sample=demo;dim=false;
+ if(!doc.has(selected)||demo){selected=doc.keys().next().value;pos='';hand='AKs'}
+ if(pos&&doc.get(selected).pos!==pos)pos='';
+ $('demo').hidden=!demo;$('reset').hidden=demo;$('source').textContent=name;
+ $('total').textContent='· '+doc.size+' สปอต'+(skipped?' (ข้าม '+skipped+')':'');
+ $('error').hidden=true;
+ render();
+ if(!demo)notify('เปิดแล้ว '+doc.size+' สปอต'+(skipped?' · ข้าม '+skipped+' ที่ยังไม่ได้บันทึก':''));
+}
+function report(e,modal=false){
+ const el=$(modal?'problem':'error');el.hidden=false;
+ el.textContent=(modal?'':'ยังแสดงชุดเดิม · ')+e.message;
+ if(!modal)el.scrollIntoView({block:'nearest'});
+}
+function select(title){selected=title;dim=false;render()}
+function cellValues(entry,h){return entry.data.get(h)?.a??defaultFold}
+function color(k){return 'var(--'+k+')'}
+function segments(a){
+ let x=0,parts=[];
+ for(let i=0;i<4;i++){
+  if(a[i]<=0)continue;
+  const start=x;x+=a[i];parts.push(color(acts[i])+' '+start+'% '+x+'%');
+ }
+ return parts.length===1?color(acts[a.findIndex(n=>n>0)]):'linear-gradient(90deg,'+parts.join(',')+')';
+}
+const nodes=cards.map(({h})=>{
+ const el=make('button','cell');el.dataset.hand=h;el.onclick=()=>{hand=h;inspect();if(matchMedia('(max-width:900px)').matches)notify(h+' · '+cellValues(doc.get(selected),hand).map((p,i)=>p?labels[i]+' '+show(p)+'%':'').filter(Boolean).join(' · '))};
+ $('grid').append(el);return el;
+});
+function render(){
+ const entry=doc.get(selected),before=last?.get(selected);
+ names=[...doc.keys()].filter(t=>!pos||doc.get(t).pos===pos);
+ const groupNames=new Set([...doc.values()].map(x=>x.pos));
+ const groups=['',...positions,'อื่น ๆ'].filter(g=>!g||groupNames.has(g));
+ $('positions').replaceChildren(...groups.map(g=>{
+  const btn=make('button',pos===g?'on':'',g||'ทั้งหมด');
+  btn.onclick=()=>{pos=g;select(g&&doc.get(selected).pos!==g?[...doc.keys()].find(t=>doc.get(t).pos===g):selected)};
+  return btn;
+ }));
+ const at=names.indexOf(selected);
+ $('spot').textContent=selected;$('spot').title=selected;
+ $('count').textContent=(at+1)+' / '+names.length;
+ $('prev').disabled=at===0;$('next').disabled=at===names.length-1;
+ const totals=[0,0,0,0];changed=[];
+ cards.forEach(({h,n},index)=>{
+  const a=cellValues(entry,h),el=nodes[index],mx=Math.max(...a.slice(0,3));
+  const diff=before&&a.some((x,i)=>Math.abs(x-cellValues(before,h)[i])>1e-8);
+  if(diff)changed.push(h);
+  a.forEach((value,i)=>totals[i]+=value*n/100);
+  el.className='cell'+(n===6?' pair':'')+(mx===0?' dead':'')+(diff?' flag':'');
+  el.style.background=mx?segments(a):'';
+  el.title=h+' · '+a.map((p,i)=>labels[i]+' '+show(p)+'%').join(' · ');
+  el.setAttribute('aria-label',el.title);
+  el.replaceChildren();
+  const text=make('span',a[3]>=38&&mx?'shade':a[0]<=50&&a[0]+a[1]>=50?'light':'',h);
+  text.append(document.createElement('br'));
+  if($('numbers').checked&&mx>0&&mx<100)text.append(make('small','',mx<1?'<1':mx>99?'>99':show(mx,1)));
+  el.append(text);
+ });
+ $('compare').hidden=!before;
+ $('toggleDiff').textContent='● เปลี่ยนจากชุดก่อน '+changed.length+' มือ';
+ $('toggleDiff').disabled=$('jumpDiff').disabled=!changed.length;
+ paintDiff();
+ $('totals').replaceChildren(...totals.map((n,i)=>{
+  const row=make('div','totals');row.append(label(i),make('span','',show(n,2)+' combos'),make('b','',show(n/13.26,2)+'%'));return row;
+ }));
+ $('listed').textContent=entry.data.size+' / 169 มือ';
+ inspect();
+}
+function label(i){
+ const tag=make('span','label',labels[i]);tag.style.setProperty('--color',i===3?'#718198':color(acts[i]));tag.prepend(make('i','dot'));return tag;
+}
+function paintDiff(){
+ $('grid').classList.toggle('dim',dim&&changed.length>0);$('toggleDiff').classList.toggle('on',dim);
+}
+function snippet(entry){
+ const row=entry.data.get(hand);return row?JSON.stringify({[hand]:row.action}):'ไม่มีใน JSON · แสดง Fold 100%';
+}
+function inspect(){
+ const entry=doc.get(selected),a=cellValues(entry,hand),card=cards.find(c=>c.h===hand);
+ for(const node of nodes){
+  const chosen=node.dataset.hand===hand;node.classList.toggle('active',chosen);
+  node.setAttribute('aria-pressed',String(chosen));
+ }
+ $('status').textContent=a.filter(x=>x>0).length>1?'Mixed':'Pure';
+ $('hand').textContent=hand;$('kind').textContent=({4:'Suited',6:'Pair',12:'Offsuit'})[card.n]+' · '+card.n+' combos';
+ $('mixbar').style.background=segments(a);
+ $('details').replaceChildren(...a.map((p,i)=>{
+  const row=make('div','detail'+(p===0?' zero':''));
+  const bar=make('div','track'),inner=make('div','');inner.style.width=p+'%';
+  bar.style.setProperty('--color',i===3?'#718198':color(acts[i]));bar.append(inner);
+  row.append(label(i),bar,make('b','',show(p)+'%'));return row;
+ }));
+ $('one').textContent=snippet(entry);
+ $('copy').disabled=!entry.data.has(hand);
+ $('old').textContent=changed.includes(hand)?'ก่อนแก้ '+snippet(last.get(selected)):'';
+}
+$('toggleDiff').onclick=()=>{dim=!dim;paintDiff()};
+$('jumpDiff').onclick=()=>{hand=changed[(changed.indexOf(hand)+1)%changed.length];inspect()};
+$('numbers').onchange=render;
+function step(d){const title=names[names.indexOf(selected)+d];if(title)select(title)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+function search(){
+ const key=$('search').value.trim().toLowerCase(),out=[];
+ let n=0;
+ for(const t of doc.keys()){
+  ++n;
+  if(key&&!(t.toLowerCase().includes(key)||String(n)===key.replace(/^#/,'')))continue;
+  const el=make('button',selected===t?'on':'',t);
+  el.prepend(make('span','',String(n).padStart(2,'0')));
+  el.onclick=()=>{pos='';$('list').close();select(t)};
+  out.push(el);
+ }
+ $('spotList').replaceChildren(...(out.length?out:[make('p','small','ไม่พบสปอต')]));
+}
+$('pick').onclick=()=>{$('search').value='';search();$('list').showModal();$('search').focus();$('spotList').querySelector('.on')?.scrollIntoView({block:'nearest'})};
+$('search').oninput=search;
+$('search').onkeydown=e=>{if(e.key==='Enter')$('spotList').querySelector('button')?.click()};
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function edit(current){
+ $('input').value=current?source:'';$('problem').hidden=true;
+ $('editorTitle').textContent=current?'แก้ JSON ในแท็บนี้':'วาง JSON ชุดใหม่';
+ $('editor').showModal();$('input').focus();
+ if(current){
+  const range=doc.get(selected).data.get(hand)?.range;
+  if(range){
+   $('input').setSelectionRange(...range);
+   const area=$('input'),prefix=source.slice(0,range[0]);
+   area.value=prefix;area.scrollTop=area.scrollHeight;
+   const top=area.scrollTop;area.value=source;area.setSelectionRange(...range);
+   area.scrollTop=top?top+area.clientHeight*.5:0;
+  }
+ }
+}
+$('paste').onclick=()=>edit(false);
+$('editBtn').onclick=()=>edit(true);
+$('editor').onclose=()=>{$('input').value=''};
+$('clear').onclick=()=>{$('input').value='';$('input').focus();$('problem').hidden=true};
+$('apply').onclick=()=>{
+ try{++readId;load($('input').value,'JSON ในแท็บ');$('editor').close()}catch(e){report(e,true)}
+};
+$('input').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('apply').click()};
+document.addEventListener('paste',e=>{
+ if(document.querySelector('dialog[open]')||!e.clipboardData)return;
+ const txt=e.clipboardData.getData('text/plain');
+ if(!txt)return;
+ e.preventDefault();++readId;
+ try{load(txt,'JSON จากคลิปบอร์ด')}catch(err){edit(false);$('input').value=txt;report(err,true)}
+});
+$('open').onclick=()=>$('file').click();
+async function read(file){
+ if(!file)return;
+ const id=++readId;
+ try{
+  if(file.size>10000000)fail('ไฟล์เกิน 10 MB');
+  const text=await file.text();if(id===readId)load(text,file.name);
+ }catch(e){if(id===readId)report(e)}
+}
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';read(f)};
+document.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+document.addEventListener('drop',e=>{
+ document.body.classList.remove('drop');
+ if(!e.dataTransfer.files.length)return;
+ e.preventDefault();if(!document.querySelector('dialog[open]'))read(e.dataTransfer.files[0])
+});
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('one').textContent);notify('คัดลอกแล้ว')}
+ catch{const r=document.createRange();r.selectNodeContents($('one'));getSelection().removeAllRanges();getSelection().addRange(r);notify('เลือกข้อความแล้ว กดคัดลอกได้เลย')}
+};
+$('reset').onclick=()=>{++readId;load(demoData(),'ตัวอย่าง',true);notify('ล้างข้อมูลแล้ว')};
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+});
+load(demoData(),'ตัวอย่าง',true);
+</script>
+</body>
+</html>
